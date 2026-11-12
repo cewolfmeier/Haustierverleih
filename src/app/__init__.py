@@ -1,12 +1,7 @@
 """Welcome to Haustierverleih-API!
 import logging
-from logging.handlers import RotatingFileHandler
-from flask import Flask
-from flask_cors import CORS
-from config import Config
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
 import os
+from logging.handlers import RotatingFileHandler
 
 ## Project Overview
 
@@ -66,6 +61,7 @@ def create_app(config_class=Config):
     cors.init_app(app)
 
     from app.api import bp as api_bp
+
     app.register_blueprint(api_bp, url_prefix="/api/v0")
 
     from app.v0.auth.routes import auth as api_v0_auth
