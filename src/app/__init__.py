@@ -1,3 +1,16 @@
+"""Welcome to Haustierverleih-API!
+
+## Project Overview
+
+Haustierverleih-API is a non-productive playground for web-development.
+
+## Authentication
+
+Authentication works as follows:
+1. Use Basic-Auth with the route `api/v0/login` to get a new pair of token.
+2. Use the access token to get access to the CRUD-routes.
+3. Once your access token has expired, call PUT /api/v0/tokens to get a new pair of access token.
+"""
 import logging
 import os
 from logging.handlers import RotatingFileHandler
