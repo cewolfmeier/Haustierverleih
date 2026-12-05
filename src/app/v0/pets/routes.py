@@ -10,7 +10,7 @@ from ..schemas import EmptySchema
 from .schemas import PetSchema
 
 pets = Blueprint("pets", __name__)
-single_schema = PetSchema()
+single_schema = PetSchema(exclude=("image",))
 collection_schema = PetSchema(many=True)
 ResourceModel = Pets
 
@@ -36,7 +36,7 @@ def get_collection():
 @authenticate(token_auth)
 @body(single_schema)
 @response(single_schema, 201)
-@other_responses({400: "Invalid request body"})
+@other_responses({400: "Invalid request body", 401: "Authentication needed"})
 def create(args):
     """Creates and saves a new Pets Object"""
     user = token_auth.current_user()

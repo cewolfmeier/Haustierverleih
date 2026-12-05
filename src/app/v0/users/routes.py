@@ -33,18 +33,6 @@ def get_collection():
     return db.session.scalars(sa.select(ResourceModel)).all()
 
 
-@users.put("/<int:id>")  # type: ignore
-@authenticate(token_auth, role="admin")
-@body(single_schema)
-@response(single_schema)
-@other_responses({400: "Invalid request body", 404: "User not found"})
-def update(args, id):
-    resource = db.get_or_404(ResourceModel, id)
-    single_schema.load(request.json, instance=resource)
-    db.session.commit()
-    return resource
-
-
 @users.patch("/<int:id>/roles")  # type: ignore
 @authenticate(token_auth, role="admin")
 @body(update_schema)
