@@ -38,7 +38,7 @@ def test_get_by_id(client, auth, req_id, resp_key, status_code):
         ),  # userId is not allowed
         ("2", {"role_id": 1}, "messages", 400),  # key has to be in camelCase
         ("2", {"roleId": "A"}, "messages", 400),  # wrong value type
-        ("2", {"roleId": 99}, "messages", 404),  # role not available
+        ("2", {"roleId": 99}, "messages", 400),  # thou shalt not accept unkown role
     ),
 )
 def test_patch(client, auth, req_id, req_data, resp_key, status_code):

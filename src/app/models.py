@@ -32,13 +32,13 @@ class Users(db.Model):
 
     role: so.Mapped[Roles | None] = so.relationship(back_populates="users")
 
-    owned_pets: so.WriteOnlyMapped[Pets] = so.relationship(
+    owned_pets: so.Mapped[list[Pets]] = so.relationship(
         back_populates="owned",
         foreign_keys="Pets.owner_id",
         passive_deletes=True,
         cascade="all, delete",
     )
-    borrowed_pets: so.WriteOnlyMapped[Pets] = so.relationship(
+    borrowed_pets: so.Mapped[list[Pets]] = so.relationship(
         back_populates="borrowed",
         foreign_keys="Pets.borrower_id",
         passive_deletes=True,

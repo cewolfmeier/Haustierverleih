@@ -11,6 +11,7 @@ Authentication works as follows:
 2. Use the access token to get access to the CRUD-routes.
 3. Once your access token has expired, call PUT /api/v0/tokens to get a new pair of access token.
 """
+
 import logging
 import os
 from logging.handlers import RotatingFileHandler

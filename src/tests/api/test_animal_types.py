@@ -53,6 +53,7 @@ def test_post(client, auth, req_data, resp_key, status_code):
     ("req_data", "resp_key", "status_code"),
     (
         ({"animalType": "cat"}, "animalType", 200),
+        ({"animalType": "fish"}, "animalType", 200),  # thou shalt accept old self name
         (
             {"animalType": "cat", "animalTypeId": 99},  # animalTypeId is not allowed
             "messages",

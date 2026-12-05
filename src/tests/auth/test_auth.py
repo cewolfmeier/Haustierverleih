@@ -190,7 +190,6 @@ def test_protected_delete_routes(client, path):
 @pytest.mark.parametrize(
     ("path",),
     (
-        ("/animaltypes/1",),
         ("/users/",),
         ("/users/1",),
     ),

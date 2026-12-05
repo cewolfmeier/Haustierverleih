@@ -11,7 +11,7 @@ from .schemas import AnimalTypeSchema
 
 animal_types = Blueprint("animal_types", __name__)
 create_schema = AnimalTypeSchema(only=("animal_type",))
-update_schema = AnimalTypeSchema(only=("animal_type",))
+update_schema = AnimalTypeSchema(only=("animal_type",), partial=True)
 single_schema = AnimalTypeSchema()
 collection_schema = AnimalTypeSchema(many=True)
 
@@ -40,13 +40,14 @@ def get_collection():
 @authenticate(token_auth, role="admin")
 @body(create_schema)
 @response(single_schema, 201)
-@other_responses({400: "Invalid request body", 401: "Authentication needed"})
-def create(args):
+@other_responses(
+    {400: "Invalid request body", 401: "Authentication needed", 403: "Access Denied"}
+)
+def create(animal_type):
     """Creates AnimalType"""
-    resource = ResourceModel(**args)
-    db.session.add(resource)
+    db.session.add(animal_type)
     db.session.commit()
-    return resource
+    return animal_type
 
 
 # Same route for put and patch, because currently only one property can be changed
@@ -54,7 +55,14 @@ def create(args):
 @authenticate(token_auth, role="admin")
 @body(update_schema)
 @response(single_schema, 200)
-@other_responses({400: "Invalid request body", 401: "Authentication needed", 404: "Animal type not found"})
+@other_responses(
+    {
+        400: "Invalid request body",
+        401: "Authentication needed",
+        403: "Access Denied",
+        404: "Animal type not found",
+    }
+)
 def update(args, id):
     """Update AnimalType"""
     resource = db.get_or_404(ResourceModel, id)
@@ -67,7 +75,12 @@ def update(args, id):
 @authenticate(token_auth, role="admin")
 @response(EmptySchema, 204)
 @other_responses(
-    {401: "Authentication needed", 404: "Animal type not found", 409: "A Pet still uses this animal type"}
+    {
+        401: "Authentication needed",
+        403: "Access Denied",
+        404: "Animal type not found",
+        409: "A Pet still uses this animal type",
+    }
 )
 def delete(id):
     """Delete AnimalType by id"""

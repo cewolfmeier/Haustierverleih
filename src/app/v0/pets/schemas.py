@@ -6,7 +6,7 @@ from app.models import Pets
 from ..schemas import CamelCaseSchema
 
 
-class PetSchema(ma.SQLAlchemySchema, CamelCaseSchema):
+class PetSchema(ma.SQLAlchemyAutoSchema, CamelCaseSchema):
     class Meta:
         model = Pets
 

@@ -18,6 +18,7 @@ update_username_schema = UserSchema(only=("username",))
 @me.get("/")  # type: ignore
 @authenticate(token_auth)
 @response(me_schema)
+@other_responses({401: "Authentication needed"})
 def get_me():
     """Returns the current user"""
     return token_auth.current_user()
@@ -27,25 +28,21 @@ def get_me():
 @authenticate(token_auth)
 @body(update_password_schema)
 @response(EmptySchema)
-@other_responses({400: "Invalid request body", 401: "unauthorized"})
+@other_responses({400: "Invalid request body", 401: "Authentication needed"})
 def update_password(args):
     """Updates password of the current user"""
-    user: Users | None = token_auth.current_user()
-    if not user:
-        abort(401)
-    passwords = update_password_schema.load(request.json)
-    if user.check_password(passwords.get("password_old")):
-        user.set_password(passwords.get("password"))
-        db.session.commit()
-        return {}
-    abort(400)
+    user = token_auth.current_user()
+    passwords = update_password_schema.load(request.json, instance=user)
+    user.set_password(passwords.password)  # type: ignore
+    db.session.commit()
+    return {}
 
 
 @me.patch("/username")  # type: ignore
 @authenticate(token_auth)
 @body(update_username_schema)
 @response(me_schema)
-@other_responses({400: "Invalid request body", 401: "unauthorized"})
+@other_responses({400: "Invalid request body", 401: "Authentication needed"})
 def update_username(args):
     """Updates username of the current user"""
     user = token_auth.current_user()
@@ -57,6 +54,7 @@ def update_username(args):
 @me.delete("/")  # type: ignore
 @authenticate(token_auth)
 @response(EmptySchema)
+@other_responses({401: "Authentication needed"})
 def delete():
     """Deletes the current user"""
     user: Users | None = token_auth.current_user()

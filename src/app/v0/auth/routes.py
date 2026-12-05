@@ -27,7 +27,7 @@ token_schema = TokenSchema()
 @response(user_schema, 201)
 @other_responses({400: "Invalid request body"})
 def register(new_user):
-    """Creates and saves a new User Object"""
+    """Register new User"""
     user = Users(
         username=new_user.username,  # type: ignore
     )
@@ -67,7 +67,7 @@ def login():
 @response(TokenSchema, status_code=200)
 @other_responses({401: "Invalid Token"})
 def rotate_tokens():
-    """login"""
+    """Rotate Token pair"""
     # ToDo: Manage refresh token in db
     try:
         claims = jwt.decode(
@@ -99,8 +99,11 @@ def rotate_tokens():
 @auth.delete("/logout")  # type: ignore
 @authenticate(token_auth)
 @response(EmptySchema)
+@other_responses({401: "Authentication needed"})
 def delete():
-    """Invalidates the refresh_token"""
+    """Logout
+    Invalidates the refresh_token
+    """
 
     # ToDo: Manage refresh token in db
     # refresh_token = request.cookies.get("refresh_token")
