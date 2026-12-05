@@ -10,41 +10,39 @@ from ..schemas import EmptySchema
 from .schemas import AnimalTypeSchema
 
 animal_types = Blueprint("animal_types", __name__)
+create_schema = AnimalTypeSchema(only=("animal_type",))
+update_schema = AnimalTypeSchema(only=("animal_type",))
 single_schema = AnimalTypeSchema()
 collection_schema = AnimalTypeSchema(many=True)
+
 ResourceModel = AnimalTypes
 
 
 @animal_types.get("/<int:id>")  # type: ignore
-@authenticate(token_auth, role="admin")
+@authenticate(token_auth)
 @response(single_schema)
-@other_responses({404: "Animal type not found"})
+@other_responses({401: "Authentication needed", 404: "Animal type not found"})
 def get_by_id(id):
-    """Returns an AnimalTypes object requested by id"""
+    """Get AnimalType by id"""
     return db.get_or_404(ResourceModel, id)
 
 
 @animal_types.get("/")  # type: ignore
 @authenticate(token_auth)
 @response(collection_schema)
+@other_responses({401: "Authentication needed"})
 def get_collection():
-    """Return a collection of AnimalTypes objects if present"""
+    """Get collection of AnimalTypes"""
     return db.session.scalars(sa.select(ResourceModel)).all()
 
 
 @animal_types.post("/")  # type: ignore
 @authenticate(token_auth, role="admin")
-@body(single_schema)
+@body(create_schema)
 @response(single_schema, 201)
-@other_responses({400: "Invalid request body"})
+@other_responses({400: "Invalid request body", 401: "Authentication needed"})
 def create(args):
-    """Creates and saves a new AnimalType Object"""
-    if db.session.scalar(
-        sa.select(ResourceModel).where(
-            ResourceModel.animal_type == args.get("animal_type")
-        )
-    ):
-        abort(400)
+    """Creates AnimalType"""
     resource = ResourceModel(**args)
     db.session.add(resource)
     db.session.commit()
@@ -54,17 +52,12 @@ def create(args):
 # Same route for put and patch, because currently only one property can be changed
 @animal_types.put("/<int:id>")  # type: ignore
 @authenticate(token_auth, role="admin")
-@body(single_schema)
+@body(update_schema)
 @response(single_schema, 200)
-@other_responses({400: "Invalid request body", 404: "Animal type not found"})
+@other_responses({400: "Invalid request body", 401: "Authentication needed", 404: "Animal type not found"})
 def update(args, id):
+    """Update AnimalType"""
     resource = db.get_or_404(ResourceModel, id)
-    if db.session.scalar(
-        sa.select(ResourceModel).where(
-            ResourceModel.animal_type == args.get("animal_type")
-        )
-    ):
-        abort(400)
     single_schema.load(request.json, instance=resource)
     db.session.commit()
     return resource
@@ -74,9 +67,10 @@ def update(args, id):
 @authenticate(token_auth, role="admin")
 @response(EmptySchema, 204)
 @other_responses(
-    {404: "Animal type not found", 409: "A Pet still uses this animal type"}
+    {401: "Authentication needed", 404: "Animal type not found", 409: "A Pet still uses this animal type"}
 )
 def delete(id):
+    """Delete AnimalType by id"""
     db.get_or_404(ResourceModel, id)
     if db.session.scalar(sa.select(Pets).where(Pets.animal_type_id == id)):
         abort(409)
