@@ -20,6 +20,7 @@ collection_schema = UserSchema(
 update_schema = UserSchema(only=("role_id",))
 ResourceModel = Users
 
+# Todo: Add Examples
 
 @users.get("/<int:id>")  # type: ignore
 @authenticate(token_auth, role="admin")

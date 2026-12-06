@@ -18,6 +18,7 @@ collection_schema = AnimalTypeSchema(many=True)
 
 ResourceModel = AnimalTypes
 
+# Todo: Add Examples
 
 @animal_types.get("/<int:id>")  # type: ignore
 @authenticate(token_auth)

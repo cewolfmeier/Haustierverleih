@@ -22,6 +22,7 @@ create_update_schema = PetSchema(
 collection_schema = PetSchema(many=True)
 ResourceModel = Pets
 
+# Todo: Add Examples
 
 @pets.get("/<int:id>")  # type: ignore
 @authenticate(token_auth)

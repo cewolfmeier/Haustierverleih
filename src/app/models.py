@@ -153,3 +153,5 @@ class Pets(db.Model):
                 setattr(self, field, data[field])
         if new:
             pass
+
+# Todo: Add Token Management

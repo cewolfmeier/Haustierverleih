@@ -14,6 +14,7 @@ me_schema = UserSchema()
 update_password_schema = UserSchema(only=("password_old", "password"))
 update_username_schema = UserSchema(only=("username",))
 
+# Todo: Add Examples
 
 @me.get("/")  # type: ignore
 @authenticate(token_auth)
