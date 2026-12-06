@@ -6,6 +6,7 @@ from app import db
 from app.models import Users
 
 from ..auth.auth import token_auth
+from ..decorators import paginated_response
 from ..schemas import EmptySchema
 from .schemas import UserSchema
 
@@ -31,11 +32,11 @@ def get_by_id(id):
 
 @users.get("/")  # type: ignore
 @authenticate(token_auth, role="admin")
-@response(collection_schema)
+@paginated_response(collection_schema, ResourceModel.user_id)
 @other_responses({401: "Authentication needed", 403: "Access Denied"})
 def get_collection():
     """Get a collection of Users"""
-    return db.session.scalars(sa.select(ResourceModel)).all()
+    return sa.select(ResourceModel)
 
 
 @users.patch("/<int:id>/roles")  # type: ignore

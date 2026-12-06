@@ -6,6 +6,7 @@ from app import db
 from app.models import Pets, Users
 
 from ..auth.auth import token_auth
+from ..decorators import paginated_response
 from ..schemas import EmptySchema
 from .schemas import PetSchema
 
@@ -33,11 +34,11 @@ def get_by_id(id):
 
 @pets.get("/")  # type: ignore
 @authenticate(token_auth)
-@response(collection_schema)
+@paginated_response(collection_schema, ResourceModel.pet_id)
 @other_responses({401: "Authentication needed"})
 def get_collection():
     """Get a collection of Pets"""
-    return db.session.scalars(sa.select(ResourceModel)).all()
+    return sa.select(ResourceModel)
 
 
 @pets.post("/")  # type: ignore
