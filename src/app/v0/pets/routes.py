@@ -11,6 +11,13 @@ from .schemas import PetSchema
 
 pets = Blueprint("pets", __name__)
 single_schema = PetSchema(exclude=("image",))
+create_update_schema = PetSchema(
+    only=(
+        "name",
+        "description",
+        "animal_type_id",
+    )
+)
 collection_schema = PetSchema(many=True)
 ResourceModel = Pets
 
@@ -18,45 +25,51 @@ ResourceModel = Pets
 @pets.get("/<int:id>")  # type: ignore
 @authenticate(token_auth)
 @response(single_schema)
-@other_responses({404: "Pet not found"})
+@other_responses({401: "Authentication needed", 404: "Pet not found"})
 def get_by_id(id):
-    """Returns a Pets object requested by id"""
+    """Get a Pets by id"""
     return db.get_or_404(ResourceModel, id)
 
 
 @pets.get("/")  # type: ignore
 @authenticate(token_auth)
 @response(collection_schema)
+@other_responses({401: "Authentication needed"})
 def get_collection():
-    """Return a collection of Pets objects if present"""
+    """Get a collection of Pets"""
     return db.session.scalars(sa.select(ResourceModel)).all()
 
 
 @pets.post("/")  # type: ignore
 @authenticate(token_auth)
-@body(single_schema)
+@body(create_update_schema)
 @response(single_schema, 201)
 @other_responses({400: "Invalid request body", 401: "Authentication needed"})
-def create(args):
-    """Creates and saves a new Pets Object"""
+def create(new_pet):
+    """Creates new Pet"""
     user = token_auth.current_user()
     if user:
-        args["owner_id"] = user.user_id
-        resource = ResourceModel(**args)
-        db.session.add(resource)
+        new_pet.owner_id = user.user_id
+        db.session.add(new_pet)
         db.session.commit()
-        return resource
+        return new_pet
     abort(401)
 
 
 @pets.put("/<int:id>")  # type: ignore
 @authenticate(token_auth)
-@body(single_schema)
+@body(create_update_schema)
 @response(single_schema)
 @other_responses(
-    {400: "Invalid request body", 403: "Access denied", 404: "Pet not found"}
+    {
+        400: "Invalid request body",
+        401: "Authentication needed",
+        403: "Access denied",
+        404: "Pet not found",
+    }
 )
 def update(args, id):
+    """Update a Pet"""
     user: Users | None = token_auth.current_user()
     resource = db.get_or_404(ResourceModel, id)
     if resource.owned != user:
@@ -69,8 +82,11 @@ def update(args, id):
 @pets.delete("/<int:id>")  # type: ignore
 @authenticate(token_auth)
 @response(EmptySchema, 204)
-@other_responses({403: "Access denied", 404: "Pet not found"})
+@other_responses(
+    {401: "Authentication needed", 403: "Access denied", 404: "Pet not found"}
+)
 def delete(id):
+    """Delete a Pet"""
     user: Users | None = token_auth.current_user()
     resource = db.get_or_404(ResourceModel, id)
     if resource.owned != user:
@@ -83,9 +99,15 @@ def delete(id):
 @authenticate(token_auth)
 @response(single_schema)
 @other_responses(
-    {400: "Invalid request body", 403: "Access denied", 404: "Pet not found"}
+    {
+        400: "Invalid request body",
+        401: "Authentication needed",
+        403: "Access denied",
+        404: "Pet not found",
+    }
 )
 def borrow(id):
+    """Borrow a Pet"""
     user: Users | None = token_auth.current_user()
     resource = db.get_or_404(ResourceModel, id)
     if resource.owned == user:
@@ -101,9 +123,15 @@ def borrow(id):
 @authenticate(token_auth)
 @response(single_schema)
 @other_responses(
-    {400: "Invalid request body", 403: "Access denied", 404: "Pet not found"}
+    {
+        400: "Invalid request body",
+        401: "Authentication needed",
+        403: "Access denied",
+        404: "Pet not found",
+    }
 )
 def return_pet(id):
+    """Return a borrowed Pet"""
     user: Users | None = token_auth.current_user()
     resource = db.get_or_404(ResourceModel, id)
     if resource.borrowed != user:
@@ -111,3 +139,6 @@ def return_pet(id):
     resource.borrowed = None
     db.session.commit()
     return resource
+
+
+# Todo: profile-picture crud routes

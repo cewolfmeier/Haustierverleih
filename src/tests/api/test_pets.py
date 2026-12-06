@@ -20,7 +20,7 @@ def test_get_collection(client, auth, query_param, resp_key):
 @pytest.mark.parametrize(
     ("req_id", "resp_keys", "status_code"),
     (
-        ("1", ["animalType", "borrower", "owner"], 200),  # include ForeignKey Objects
+        ("1", ["animalType", "borrowed", "owned"], 200),  # include ForeignKey Objects
         ("99", ["messages"], 404),
     ),
 )
