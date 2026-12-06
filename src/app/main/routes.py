@@ -5,6 +5,7 @@ from warnings import deprecated
 
 import sqlalchemy as sa
 from flask import (
+    Blueprint,
     abort,
     current_app,
     flash,
@@ -17,8 +18,9 @@ from flask import (
 from werkzeug.utils import secure_filename
 
 from app import db
-from app.main import bp
 from app.models import AnimalTypes, Pets
+
+main = Blueprint("main", __name__)
 
 
 # ---- DECORATORS AND GLOBAL FUNCTIONS ---- #
@@ -58,8 +60,8 @@ def admin_required(f):
 # ---- ROUTES ---- #
 # --- MAIN --- #
 @deprecated("use code provided in v0 instead.")
-@bp.route("/")
-@bp.route("/index")
+@main.route("/")
+@main.route("/index")
 @login_required
 def index():
     """Startseite mit Liste aller Tiere"""
@@ -73,7 +75,7 @@ def index():
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.route("/pet/<int:pet_id>")
+@main.route("/pet/<int:pet_id>")
 @login_required
 def pet(pet_id):
     """Zeigt die Details eines Tieres an"""
@@ -86,7 +88,7 @@ def pet(pet_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.get("/pet/<int:pet_id>/edit")
+@main.get("/pet/<int:pet_id>/edit")
 @login_required
 def get_edit_pet(pet_id):
     animal_types = db.session.scalars(sa.select(AnimalTypes)).all()
@@ -103,7 +105,7 @@ def get_edit_pet(pet_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.post("/pet/<int:pet_id>/edit")
+@main.post("/pet/<int:pet_id>/edit")
 @login_required
 def post_edit_pet(pet_id):
     animal_types = db.session.scalars(sa.select(AnimalTypes)).all()
@@ -149,7 +151,7 @@ def post_edit_pet(pet_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.get("/pet/<int:pet_id>/delete")
+@main.get("/pet/<int:pet_id>/delete")
 @login_required
 def get_delete_pet(pet_id):
     """Leer; wird zum Löschen eines Tieres benötigt"""
@@ -167,7 +169,7 @@ def get_delete_pet(pet_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.post("/pet/<int:pet_id>/delete")
+@main.post("/pet/<int:pet_id>/delete")
 @login_required
 def post_delete_pet(pet_id):
     """Leer; wird zum Löschen eines Tieres benötigt"""
@@ -178,7 +180,7 @@ def post_delete_pet(pet_id):
     elif pet.owner_id != session["current_user"]["user_id"]:
         flash("Du kannst nur deine eigenen Haustiere löschen.", "error")
         abort(400)
-    pet.delete_image(bp.config["UPLOAD_FOLDER"])
+    pet.delete_image(main.config["UPLOAD_FOLDER"])
     db.session.delete(pet)
     db.session.commit()
     flash("Das Haustier wurde erfolgreich gelöscht.", "success")
@@ -186,7 +188,7 @@ def post_delete_pet(pet_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.route("/pet/<int:pet_id>/borrow")
+@main.route("/pet/<int:pet_id>/borrow")
 @login_required
 def borrow_pet(pet_id):
     """Leer; wird für das Ausleihen benötigt"""
@@ -207,7 +209,7 @@ def borrow_pet(pet_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.route("/pet/<int:pet_id>/return")
+@main.route("/pet/<int:pet_id>/return")
 @login_required
 def return_pet(pet_id):
     """Leer; wird für das Zurückgeben benötigt"""
@@ -225,7 +227,7 @@ def return_pet(pet_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.route("/pet-management")
+@main.route("/pet-management")
 @login_required
 def pet_management():
     """Verwaltung eigener und geliehener Tiere"""
@@ -249,7 +251,7 @@ def pet_management():
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.get("/pet/new")
+@main.get("/pet/new")
 @login_required
 def get_new_pet():
     animal_types = db.session.scalars(sa.select(AnimalTypes)).all()
@@ -262,7 +264,7 @@ def get_new_pet():
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.post("/pet/new")
+@main.post("/pet/new")
 @login_required
 def post_new_pet():
     filename = None

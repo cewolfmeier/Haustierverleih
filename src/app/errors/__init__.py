@@ -1,5 +1,5 @@
-from flask import Blueprint
+from . import handlers
 
-bp = Blueprint("errors", __name__)
-
-from app.errors import handlers
+__all__ = [
+    "handlers",
+]

@@ -3,6 +3,7 @@ from warnings import deprecated
 
 import sqlalchemy as sa
 from flask import (
+    Blueprint,
     abort,
     current_app,
     flash,
@@ -14,8 +15,9 @@ from flask import (
 )
 
 from app import db
-from app.admin import bp
 from app.models import AnimalTypes, Pets, Roles, Users
+
+admin_routes = Blueprint("admin", __name__)
 
 
 # ---- DECORATORS AND GLOBAL FUNCTIONS ---- #
@@ -44,7 +46,7 @@ def admin_required(f):
 
 # ---- ROUTES ---- #
 @deprecated("use code provided in v0 instead.")
-@bp.route("/admin")
+@admin_routes.route("/admin")
 @login_required
 @admin_required
 def admin():
@@ -61,7 +63,7 @@ def admin():
 
 # --- USER ADMINISTRATION --- #
 @deprecated("use code provided in v0 instead.")
-@bp.get("/admin/user/<int:user_id>/edit")
+@admin_routes.get("/admin/user/<int:user_id>/edit")
 @login_required
 def get_edit_user(user_id):
     user = db.session.scalar(sa.select(Users).where(Users.user_id == user_id))
@@ -82,7 +84,7 @@ def get_edit_user(user_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.post("/admin/user/<int:user_id>/edit")
+@admin_routes.post("/admin/user/<int:user_id>/edit")
 @login_required
 def post_edit_user(user_id):
     user = db.session.scalar(sa.select(Users).where(Users.user_id == user_id))
@@ -118,7 +120,7 @@ def post_edit_user(user_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.route("/admin/user/<int:user_id>/delete")
+@admin_routes.route("/admin/user/<int:user_id>/delete")
 @login_required
 @admin_required
 def delete_user(user_id):
@@ -141,7 +143,7 @@ def delete_user(user_id):
 
 # --- ANIMAL TYPE ADMINISTRATION --- #
 @deprecated("use code provided in v0 instead.")
-@bp.get("/admin/animal_type/new")
+@admin_routes.get("/admin/animal_type/new")
 @login_required
 @admin_required
 def get_new_animal_type():
@@ -152,7 +154,7 @@ def get_new_animal_type():
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.post("/admin/animal_type/new")
+@admin_routes.post("/admin/animal_type/new")
 @login_required
 @admin_required
 def post_new_animal_type():
@@ -170,7 +172,7 @@ def post_new_animal_type():
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.get("/admin/animal_type/<int:animal_type_id>/edit")
+@admin_routes.get("/admin/animal_type/<int:animal_type_id>/edit")
 @login_required
 @admin_required
 def get_edit_animal_type(animal_type_id):
@@ -186,7 +188,7 @@ def get_edit_animal_type(animal_type_id):
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.post("/admin/animal_type/<int:animal_type_id>/edit")
+@admin_routes.post("/admin/animal_type/<int:animal_type_id>/edit")
 @login_required
 @admin_required
 def post_edit_animal_type(animal_type_id):

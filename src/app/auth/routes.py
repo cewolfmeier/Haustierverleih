@@ -2,11 +2,21 @@ from functools import wraps
 from warnings import deprecated
 
 import sqlalchemy as sa
-from flask import abort, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 from app import db
-from app.auth import bp
 from app.models import Roles, Users
+
+auth = Blueprint("auth", __name__)
 
 
 # This decorator was taken from the official Flask documentation
@@ -35,7 +45,7 @@ def admin_required(f):
 # ---- ROUTES ---- #
 # --- AUTHENTICATION --- #
 @deprecated("use code provided in v0 instead.")
-@bp.route("/login", methods=["GET", "POST"])
+@auth.route("/login", methods=["GET", "POST"])
 def login():
     """Login-Seite"""
     if request.method == "POST":
@@ -59,7 +69,7 @@ def login():
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.route("/register", methods=["GET", "POST"])
+@auth.route("/register", methods=["GET", "POST"])
 def register():
     """Seite zur Account-Erstellung"""
     role_user = db.session.scalar(sa.select(Roles).where(Roles.role == "user"))
@@ -71,7 +81,7 @@ def register():
         # check required fields
         if username == "" or password == "" or password_repeat == "":
             flash("Netter Versuch, so klappt das aber nicht.", "error")
-        elif password != password:
+        elif password != password_repeat:
             flash("Die Passworteingabe stimmt nicht überein", "error")
         # -- DATABASE HANDLING -- #
         else:
@@ -94,7 +104,7 @@ def register():
 
 
 @deprecated("use code provided in v0 instead.")
-@bp.route("/logout")
+@auth.route("/logout")
 @login_required
 def logout():
     """Leer; wird für den Logout benötigt"""

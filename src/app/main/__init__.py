@@ -1,5 +1,5 @@
-from flask import Blueprint
+from . import routes
 
-bp = Blueprint("main", __name__)
-
-from app.main import routes
+__all__ = [
+    "routes",
+]
