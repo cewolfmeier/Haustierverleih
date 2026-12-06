@@ -1,6 +1,7 @@
 import sqlalchemy as sa
 from marshmallow import ValidationError, validates
 from marshmallow.fields import String
+from marshmallow.validate import Length
 from marshmallow_sqlalchemy import auto_field
 from marshmallow_sqlalchemy.fields import Nested
 
@@ -18,7 +19,7 @@ class UserSchema(ma.SQLAlchemyAutoSchema, CamelCaseSchema):
         load_instance = True
         include_fk = True
 
-    username = auto_field(required=True)
+    username = auto_field(required=True, validate=Length(min=1))
     password = String(load_only=True, required=True)
     password_old = String(load_only=True, required=True)
     role = Nested(RoleSchema())
@@ -32,9 +33,7 @@ class UserSchema(ma.SQLAlchemyAutoSchema, CamelCaseSchema):
     @validates("username")
     def validate_username(self, value, **kwargs) -> ValidationError | None:
         known_user = db.session.scalar(sa.select(Users).where(Users.username == value))
-        if len(value) == 0 or (
-            self.instance and known_user and self.instance != known_user
-        ):
+        if self.instance and known_user and self.instance != known_user:
             raise ValidationError("Use a different username.")
 
     @validates("role_id")
