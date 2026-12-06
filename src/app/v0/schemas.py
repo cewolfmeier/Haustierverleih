@@ -1,5 +1,6 @@
-from marshmallow.fields import String, Int
+from marshmallow.fields import Int, String
 from marshmallow.validate import Range
+
 from app import ma
 
 

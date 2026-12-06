@@ -1,12 +1,13 @@
 import sqlalchemy as sa
-from apifairy import authenticate, body, other_responses, response, arguments
+from apifairy import authenticate, body, other_responses, response
 from flask import Blueprint, abort, request, url_for
 
 from app import db
 from app.models import AnimalTypes, Pets
 
 from ..auth.auth import token_auth
-from ..schemas import EmptySchema, HeaderSchema, PaginationArgumentsSchema
+from ..decorators import paginated_response
+from ..schemas import EmptySchema, HeaderSchema
 from .schemas import AnimalTypeSchema
 
 animal_types = Blueprint("animal_types", __name__)
@@ -39,52 +40,11 @@ def get_by_id(id):
 
 @animal_types.get("/")  # type: ignore
 @authenticate(token_auth)
-@arguments(PaginationArgumentsSchema)
-@response(collection_schema, headers=HeaderSchema)
+@paginated_response(collection_schema, ResourceModel.animal_type_id)
 @other_responses({401: "Authentication needed"})
-def get_collection(pagination):
+def get_collection():
     """Get collection of AnimalTypes"""
-    animal_types = db.session.scalars(
-        sa.select(ResourceModel)
-        .where(ResourceModel.animal_type_id >= pagination["cursor"])
-        .limit(pagination["limit"] + 1)
-    ).all()
-    links = [
-        '<{url}>; rel="self"'.format(
-            url=url_for(
-                "animal_types.get_collection",
-                cursor=pagination["cursor"],
-                limit=pagination["limit"],
-            )
-        )
-    ]
-    if len(animal_types) > pagination["limit"]:
-        links.append(
-            '<{url}>; rel="next"'.format(
-                url=url_for(
-                    "animal_types.get_collection",
-                    cursor=animal_types[-1].animal_type_id,
-                    limit=pagination["limit"],
-                )
-            )
-        )
-        animal_types.pop(-1) # type: ignore
-    last_cursor = db.session.scalar(
-        sa.select(AnimalTypes.animal_type_id).where(
-            AnimalTypes.animal_type_id >= pagination["cursor"] - pagination["limit"]
-        )
-    )
-    if last_cursor and last_cursor != animal_types[0].animal_type_id:
-        links.append(
-            '<{url}>; rel="prev"'.format(
-                url=url_for(
-                    "animal_types.get_collection",
-                    cursor=last_cursor,
-                    limit=pagination["limit"],
-                )
-            )
-        )
-    return animal_types, 200, {"Link": ",".join(links)}
+    return sa.select(ResourceModel)
 
 
 @animal_types.post("/")  # type: ignore
