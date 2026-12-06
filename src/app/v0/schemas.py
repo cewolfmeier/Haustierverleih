@@ -1,5 +1,5 @@
-from marshmallow.fields import String
-
+from marshmallow.fields import String, Int
+from marshmallow.validate import Range
 from app import ma
 
 
@@ -23,4 +23,10 @@ class EmptySchema(ma.Schema):
 
 
 class HeaderSchema(ma.Schema):
+    # RFC 8299: Web Linking
     link = String(data_key="Link")
+
+
+class PaginationArgumentsSchema(ma.Schema):
+    cursor = Int(load_default=0)
+    limit = Int(load_default=20, validate=Range(min=0))

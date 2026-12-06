@@ -7,4 +7,4 @@ variables:
   - name: password
     value: herbert
   - name: token
-    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwibmFtZSI6ImhlcmJlcnQiLCJleHAiOjE3OTY1NTQwOTJ9.J9-qW9q_rQdiiSDneGGkM2eE-x-IoRsqexthuYlqpdo
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwibmFtZSI6ImhlcmJlcnQiLCJleHAiOjE3OTY1NzI1MzJ9.Hz1D_bQJFxB6-nCkWxvma7KEbmZhLTtQBMrWMINItyc
