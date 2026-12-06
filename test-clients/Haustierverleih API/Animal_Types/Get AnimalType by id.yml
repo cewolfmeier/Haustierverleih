@@ -1,0 +1,94 @@
+info:
+  name: Get AnimalType by id
+  type: http
+  seq: 3
+  tags:
+    - Animal_Types
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v0/animaltypes/:id"
+  headers:
+    - name: Link
+      value: ""
+      disabled: true
+  params:
+    - name: id
+      value: ""
+      type: path
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/v0/animaltypes/:id"
+      method: GET
+      headers:
+        - name: Link
+          value: ""
+          disabled: true
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "animalTypeId": 0,
+            "animalType": ""
+          }
+  - name: 401 Response
+    description: Authentication needed
+    request:
+      url: "{{baseUrl}}/api/v0/animaltypes/:id"
+      method: GET
+      headers:
+        - name: Link
+          value: ""
+          disabled: true
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      body:
+        type: text
+        data: ""
+  - name: 404 Response
+    description: Animal type not found
+    request:
+      url: "{{baseUrl}}/api/v0/animaltypes/:id"
+      method: GET
+      headers:
+        - name: Link
+          value: ""
+          disabled: true
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      body:
+        type: text
+        data: ""

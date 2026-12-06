@@ -1,0 +1,6 @@
+info:
+  name: Animal_Types
+  type: folder
+
+request:
+  auth: inherit

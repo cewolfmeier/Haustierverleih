@@ -1,0 +1,103 @@
+info:
+  name: Creates AnimalType
+  type: http
+  seq: 2
+  tags:
+    - Animal_Types
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v0/animaltypes/"
+  body:
+    type: json
+    data: |-
+      {
+        "animalType": ""
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: Created
+    request:
+      url: "{{baseUrl}}/api/v0/animaltypes/"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "animalType": ""
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "animalTypeId": 0,
+            "animalType": ""
+          }
+  - name: 400 Response
+    description: Invalid request body
+    request:
+      url: "{{baseUrl}}/api/v0/animaltypes/"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "animalType": ""
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    description: Authentication needed
+    request:
+      url: "{{baseUrl}}/api/v0/animaltypes/"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "animalType": ""
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      body:
+        type: text
+        data: ""
+  - name: 403 Response
+    description: Access Denied
+    request:
+      url: "{{baseUrl}}/api/v0/animaltypes/"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "animalType": ""
+          }
+    response:
+      status: 403
+      statusText: Forbidden
+      body:
+        type: text
+        data: ""

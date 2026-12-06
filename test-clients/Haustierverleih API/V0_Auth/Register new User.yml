@@ -1,0 +1,104 @@
+info:
+  name: Register new User
+  type: http
+  seq: 4
+  tags:
+    - V0_Auth
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v0/register"
+  body:
+    type: json
+    data: |-
+      {
+        "username": "",
+        "password": ""
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: Created
+    request:
+      url: "{{baseUrl}}/api/v0/register"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "",
+            "password": ""
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "username": "",
+            "password": "",
+            "passwordOld": "",
+            "role": {
+              "roleId": 0,
+              "role": ""
+            },
+            "ownedPets": [
+              {
+                "image": "",
+                "animalTypeId": 0,
+                "animalType": {
+                  "animalTypeId": 0,
+                  "animalType": ""
+                },
+                "petId": 0,
+                "name": "",
+                "description": ""
+              }
+            ],
+            "borrowedPets": [
+              {
+                "image": "",
+                "animalTypeId": 0,
+                "animalType": {
+                  "animalTypeId": 0,
+                  "animalType": ""
+                },
+                "petId": 0,
+                "name": "",
+                "description": ""
+              }
+            ],
+            "userId": 0,
+            "passwordHash": "",
+            "roleId": 0
+          }
+  - name: 400 Response
+    description: Invalid request body
+    request:
+      url: "{{baseUrl}}/api/v0/register"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "",
+            "password": ""
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      body:
+        type: text
+        data: ""

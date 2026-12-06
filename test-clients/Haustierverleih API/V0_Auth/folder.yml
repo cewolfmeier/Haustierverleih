@@ -1,0 +1,6 @@
+info:
+  name: V0_Auth
+  type: folder
+
+request:
+  auth: inherit

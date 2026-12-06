@@ -1,0 +1,120 @@
+info:
+  name: Updates username of the current user
+  type: http
+  seq: 4
+  tags:
+    - Me
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v0/me/username"
+  body:
+    type: json
+    data: |-
+      {
+        "username": ""
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/v0/me/username"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "username": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "username": "",
+            "password": "",
+            "passwordOld": "",
+            "role": {
+              "roleId": 0,
+              "role": ""
+            },
+            "ownedPets": [
+              {
+                "image": "",
+                "animalTypeId": 0,
+                "animalType": {
+                  "animalTypeId": 0,
+                  "animalType": ""
+                },
+                "petId": 0,
+                "name": "",
+                "description": ""
+              }
+            ],
+            "borrowedPets": [
+              {
+                "image": "",
+                "animalTypeId": 0,
+                "animalType": {
+                  "animalTypeId": 0,
+                  "animalType": ""
+                },
+                "petId": 0,
+                "name": "",
+                "description": ""
+              }
+            ],
+            "userId": 0,
+            "passwordHash": "",
+            "roleId": 0
+          }
+  - name: 400 Response
+    description: Invalid request body
+    request:
+      url: "{{baseUrl}}/api/v0/me/username"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "username": ""
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    description: Authentication needed
+    request:
+      url: "{{baseUrl}}/api/v0/me/username"
+      method: PATCH
+      body:
+        type: json
+        data: |-
+          {
+            "username": ""
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      body:
+        type: text
+        data: ""

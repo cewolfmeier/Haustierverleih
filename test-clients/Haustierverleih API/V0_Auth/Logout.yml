@@ -1,0 +1,49 @@
+info:
+  name: Logout
+  type: http
+  seq: 3
+  tags:
+    - V0_Auth
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v0/logout"
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/v0/logout"
+      method: DELETE
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{}"
+  - name: 401 Response
+    description: Authentication needed
+    request:
+      url: "{{baseUrl}}/api/v0/logout"
+      method: DELETE
+    response:
+      status: 401
+      statusText: Unauthorized
+      body:
+        type: text
+        data: ""
+
+docs: Invalidates the refresh_token

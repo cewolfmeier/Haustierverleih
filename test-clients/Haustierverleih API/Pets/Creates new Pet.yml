@@ -1,0 +1,110 @@
+info:
+  name: Creates new Pet
+  type: http
+  seq: 2
+  tags:
+    - Pets
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v0/pets/"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "",
+        "description": "",
+        "animalTypeId": 0
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Response
+    description: Created
+    request:
+      url: "{{baseUrl}}/api/v0/pets/"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "description": "",
+            "animalTypeId": 0
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "ownerId": 0,
+            "borrowerId": 0,
+            "animalTypeId": 0,
+            "borrowed": {
+              "userId": 0,
+              "username": ""
+            },
+            "owned": {
+              "userId": 0,
+              "username": ""
+            },
+            "animalType": {
+              "animalTypeId": 0,
+              "animalType": ""
+            },
+            "petId": 0,
+            "name": "",
+            "description": ""
+          }
+  - name: 400 Response
+    description: Invalid request body
+    request:
+      url: "{{baseUrl}}/api/v0/pets/"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "description": "",
+            "animalTypeId": 0
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    description: Authentication needed
+    request:
+      url: "{{baseUrl}}/api/v0/pets/"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "description": "",
+            "animalTypeId": 0
+          }
+    response:
+      status: 401
+      statusText: Unauthorized
+      body:
+        type: text
+        data: ""

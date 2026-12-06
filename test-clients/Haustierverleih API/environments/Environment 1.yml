@@ -1,0 +1,10 @@
+name: Environment 1
+variables:
+  - name: baseUrl
+    value: http://localhost:5000
+  - name: username
+    value: herbert
+  - name: password
+    value: herbert
+  - name: token
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwibmFtZSI6ImhlcmJlcnQiLCJleHAiOjE3OTY1NTQwOTJ9.J9-qW9q_rQdiiSDneGGkM2eE-x-IoRsqexthuYlqpdo

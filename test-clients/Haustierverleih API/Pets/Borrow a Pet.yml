@@ -1,0 +1,124 @@
+info:
+  name: Borrow a Pet
+  type: http
+  seq: 6
+  tags:
+    - Pets
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/api/v0/pets/:id/borrow"
+  params:
+    - name: id
+      value: ""
+      type: path
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Response
+    description: OK
+    request:
+      url: "{{baseUrl}}/api/v0/pets/:id/borrow"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "ownerId": 0,
+            "borrowerId": 0,
+            "animalTypeId": 0,
+            "borrowed": {
+              "userId": 0,
+              "username": ""
+            },
+            "owned": {
+              "userId": 0,
+              "username": ""
+            },
+            "animalType": {
+              "animalTypeId": 0,
+              "animalType": ""
+            },
+            "petId": 0,
+            "name": "",
+            "description": ""
+          }
+  - name: 400 Response
+    description: Invalid request body
+    request:
+      url: "{{baseUrl}}/api/v0/pets/:id/borrow"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      body:
+        type: text
+        data: ""
+  - name: 401 Response
+    description: Authentication needed
+    request:
+      url: "{{baseUrl}}/api/v0/pets/:id/borrow"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 401
+      statusText: Unauthorized
+      body:
+        type: text
+        data: ""
+  - name: 403 Response
+    description: Access denied
+    request:
+      url: "{{baseUrl}}/api/v0/pets/:id/borrow"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 403
+      statusText: Forbidden
+      body:
+        type: text
+        data: ""
+  - name: 404 Response
+    description: Pet not found
+    request:
+      url: "{{baseUrl}}/api/v0/pets/:id/borrow"
+      method: PATCH
+      params:
+        - name: id
+          value: ""
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      body:
+        type: text
+        data: ""
