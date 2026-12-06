@@ -1,12 +1,12 @@
 import sqlalchemy as sa
 from apifairy import authenticate, body, other_responses, response
-from flask import Blueprint, abort, request
+from flask import Blueprint, abort, request, url_for
 
 from app import db
 from app.models import AnimalTypes, Pets
 
 from ..auth.auth import token_auth
-from ..schemas import EmptySchema
+from ..schemas import EmptySchema, HeaderSchema
 from .schemas import AnimalTypeSchema
 
 animal_types = Blueprint("animal_types", __name__)
@@ -20,11 +20,21 @@ ResourceModel = AnimalTypes
 
 @animal_types.get("/<int:id>")  # type: ignore
 @authenticate(token_auth)
-@response(single_schema)
+@response(single_schema, headers=HeaderSchema)
 @other_responses({401: "Authentication needed", 404: "Animal type not found"})
 def get_by_id(id):
     """Get AnimalType by id"""
-    return db.get_or_404(ResourceModel, id)
+    animal_type = db.get_or_404(ResourceModel, id)
+    return (
+        animal_type,
+        200,
+        {
+            "Link": '<{self}>; rel="self", <{collection}>; rel="collection"'.format(
+                self=url_for("animal_types.get_by_id", id=animal_type.animal_type_id),
+                collection=url_for("animal_types.get_collection"),
+            )
+        },
+    )
 
 
 @animal_types.get("/")  # type: ignore

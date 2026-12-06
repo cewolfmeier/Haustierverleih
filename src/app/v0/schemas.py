@@ -1,3 +1,5 @@
+from marshmallow.fields import String
+
 from app import ma
 
 
@@ -18,3 +20,7 @@ class CamelCaseSchema(ma.Schema):
 
 class EmptySchema(ma.Schema):
     pass
+
+
+class HeaderSchema(ma.Schema):
+    link = String(data_key="Link")
