@@ -12,10 +12,8 @@ class PetSchema(ma.SQLAlchemyAutoSchema, CamelCaseSchema):
     class Meta:
         model = Pets
         load_instance = True
-        include_fk = True
 
-    image = auto_field(required=False)
-    owner_id = auto_field(dump_only=True)
+    image = auto_field(dump_only=True, required=False)
     borrower_id = auto_field(load_only=True)
     animal_type_id = auto_field(load_only=True)
     borrowed = Nested("UserSchema", only=("user_id", "username"))

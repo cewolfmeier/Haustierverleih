@@ -24,10 +24,10 @@ class UserSchema(ma.SQLAlchemyAutoSchema, CamelCaseSchema):
     password_old = String(load_only=True, required=True)
     role = Nested(RoleSchema())
     owned_pets = Nested(
-        PetSchema(exclude=("owner_id", "owned", "borrower_id", "borrowed")), many=True
+        PetSchema(exclude=("owned", "borrower_id", "borrowed")), many=True
     )
     borrowed_pets = Nested(
-        PetSchema(exclude=("owner_id", "owned", "borrower_id", "borrowed")), many=True
+        PetSchema(exclude=("owned", "borrower_id", "borrowed")), many=True
     )
 
     @validates("username")

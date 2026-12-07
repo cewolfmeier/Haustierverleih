@@ -10,11 +10,12 @@ from ..schemas import EmptySchema
 from ..users.schemas import UserSchema
 
 me = Blueprint("me", __name__)
-me_schema = UserSchema()
+me_schema = UserSchema(exclude=("password_hash",))
 update_password_schema = UserSchema(only=("password_old", "password"))
 update_username_schema = UserSchema(only=("username",))
 
 # Todo: Add Examples
+
 
 @me.get("/")  # type: ignore
 @authenticate(token_auth)

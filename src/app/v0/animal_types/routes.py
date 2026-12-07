@@ -20,6 +20,7 @@ ResourceModel = AnimalTypes
 
 # Todo: Add Examples
 
+
 @animal_types.get("/<int:id>")  # type: ignore
 @authenticate(token_auth)
 @response(single_schema, headers=HeaderSchema)

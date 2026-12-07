@@ -22,6 +22,7 @@ ResourceModel = Users
 
 # Todo: Add Examples
 
+
 @users.get("/<int:id>")  # type: ignore
 @authenticate(token_auth, role="admin")
 @response(single_schema)

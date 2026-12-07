@@ -1,13 +1,15 @@
+import os
+
 import sqlalchemy as sa
 from apifairy import authenticate, body, other_responses, response
-from flask import Blueprint, abort, request
+from flask import Blueprint, abort, current_app, request
 
 from app import db
 from app.models import Pets, Users
 
 from ..auth.auth import token_auth
 from ..decorators import paginated_response
-from ..schemas import EmptySchema
+from ..schemas import EmptySchema, FileSchema
 from .schemas import PetSchema
 
 pets = Blueprint("pets", __name__)
@@ -23,6 +25,7 @@ collection_schema = PetSchema(many=True)
 ResourceModel = Pets
 
 # Todo: Add Examples
+
 
 @pets.get("/<int:id>")  # type: ignore
 @authenticate(token_auth)
@@ -144,3 +147,36 @@ def return_pet(id):
 
 
 # Todo: profile-picture crud routes
+@pets.put("/<int:id>/picture")  # type: ignore
+@authenticate(token_auth)
+@body(FileSchema, location="form")
+@response(single_schema)
+@other_responses(
+    {
+        400: "Invalid request",
+        401: "Authentication needed",
+        403: "Access denied",
+        404: "Pet not found",
+    }
+)
+def update_profile_pic(files, id):
+    """Update profile-pic of a pet
+    For this to work, the user has to be the owner of the pet.
+    """
+    user: Users | None = token_auth.current_user()
+    if not user:
+        abort(401)
+    resource: Pets | None = db.session.scalar(
+        sa.select(ResourceModel).where(
+            sa.and_(ResourceModel.pet_id == id, ResourceModel.owner_id == user.user_id)
+        )
+    )
+    if not resource:
+        abort(404)
+    print(files)
+    files.get("picture").save(
+        os.path.join(current_app.config["UPLOAD_FOLDER"], files.get("picture").filename)
+    )
+    resource.image = files.get("picture").filename
+    db.session.commit()
+    return resource
