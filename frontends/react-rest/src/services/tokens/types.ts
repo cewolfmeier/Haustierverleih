@@ -3,3 +3,7 @@ export type User ={
     username: string;
     isAdmin: boolean;
 }
+
+export type Token = {
+    accessToken: string;
+}

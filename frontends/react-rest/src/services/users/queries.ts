@@ -7,11 +7,11 @@ export const usersQueries = {
     list: () => 
         queryOptions({
             queryKey: [...usersQueries.all(), "list"] as const,
-            queryFn: () => actions.getAll("/users")
+            queryFn: () => actions.getAll("/users/")
         }),
     byId: (id: number|string) =>
         queryOptions({
             queryKey: [...usersQueries.one(), "byId", id] as const,
-            queryFn: () => actions.getById("/users", id.toString())
+            queryFn: () => actions.getById("/users/", id.toString())
         }),
 };
