@@ -2,7 +2,7 @@ import os
 
 import sqlalchemy as sa
 from apifairy import authenticate, body, other_responses, response
-from flask import Blueprint, abort, current_app, request
+from flask import Blueprint, abort, current_app, request, send_from_directory
 
 from app import db
 from app.models import Pets, Users
@@ -180,3 +180,21 @@ def update_profile_pic(files, id):
     resource.image = files.get("picture").filename
     db.session.commit()
     return resource
+
+
+@pets.get("/<int:id>/picture")  # type: ignore
+@authenticate(token_auth)
+#@response(EmptySchema)
+@other_responses(
+    {
+        400: "Invalid request",
+        401: "Authentication needed",
+        404: "Pet not found",
+    }
+)
+def get_profile_pic(id):
+    """Get profile-pic of a pet"""
+    resource = db.get_or_404(ResourceModel, id)
+    if resource.image:
+        return send_from_directory(current_app.config['UPLOAD_FOLDER'], resource.image, as_attachment=True)
+    abort(404)
