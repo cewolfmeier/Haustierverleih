@@ -86,18 +86,6 @@ def app():
             ]
         )
         db.session.commit()
-        testuser = Users(
-            user_id=1,
-            username="test",
-            role_id=1,
-        )
-        testuser.set_password("test")
-        db.session.add_all(
-            [
-                testuser,
-            ]
-        )
-        db.session.commit()
 
         yield app
 

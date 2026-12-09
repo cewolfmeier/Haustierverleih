@@ -21,6 +21,7 @@ from logging.handlers import RotatingFileHandler
 
 from apifairy import APIFairy
 from flask import Flask
+from flask_cors import CORS
 from flask_marshmallow import Marshmallow
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
@@ -59,10 +60,6 @@ def create_app(config_class=Config):
 
     app.register_blueprint(admin_bp)
     cors.init_app(app)
-
-    from app.api import bp as api_bp
-
-    app.register_blueprint(api_bp, url_prefix="/api/v0")
 
     from app.v0.auth.routes import auth as api_v0_auth
 

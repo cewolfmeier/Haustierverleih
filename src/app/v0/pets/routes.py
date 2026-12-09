@@ -184,7 +184,7 @@ def update_profile_pic(files, id):
 
 @pets.get("/<int:id>/picture")  # type: ignore
 @authenticate(token_auth)
-#@response(EmptySchema)
+# @response(EmptySchema)
 @other_responses(
     {
         400: "Invalid request",
@@ -196,5 +196,7 @@ def get_profile_pic(id):
     """Get profile-pic of a pet"""
     resource = db.get_or_404(ResourceModel, id)
     if resource.image:
-        return send_from_directory(current_app.config['UPLOAD_FOLDER'], resource.image, as_attachment=True)
+        return send_from_directory(
+            current_app.config["UPLOAD_FOLDER"], resource.image, as_attachment=True
+        )
     abort(404)
