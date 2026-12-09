@@ -32,7 +32,7 @@ db = SQLAlchemy()
 migrate = Migrate()
 apifairy = APIFairy()
 ma = Marshmallow()
-cors = CORS()
+cors = CORS(supports_credentials=True)
 
 
 def create_app(config_class=Config):
@@ -43,6 +43,7 @@ def create_app(config_class=Config):
     migrate.init_app(app, db)
     apifairy.init_app(app)
     ma.init_app(app)
+    cors.init_app(app)
 
     from app.errors.handlers import error_handlers as errors_bp
 
